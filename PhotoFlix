@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhotoFlix</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f0f0f;
+    color: white;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+    background: black;
+}
+
+.logo span { color: #ff0055; }
+
+.nav-btn {
+    background: none;
+    border: none;
+    color: white;
+    margin: 5px;
+    cursor: pointer;
+}
+
+.nav-btn.active { color: #ff0055; }
+
+.view { display: none; padding: 20px; }
+.view.active { display: block; }
+
+.hero {
+    text-align: center;
+    margin-top: 100px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    cursor: pointer;
+}
+
+.primary-btn {
+    background: #ff0055;
+    color: white;
+}
+
+.secondary-btn {
+    background: #333;
+    color: white;
+}
+
+.netflix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+}
+
+.style-card {
+    height: 100px;
+    border-radius: 10px;
+    display: flex;
+    align-items: end;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.drop-zone {
+    border: 2px dashed #555;
+    padding: 20px;
+    text-align: center;
+}
+
+canvas {
+    max-width: 100%;
+}
+
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Photo<span>Flix</span></div>
+    <nav>
+        <button class="nav-btn active" onclick="navigateTo('home')">Início</button>
+        <button class="nav-btn" onclick="navigateTo('library')">Biblioteca</button>
+    </nav>
+</header>
+
+<main>
+
+<section id="home" class="view active">
+    <div class="hero">
+        <h1>Transforme sua foto</h1>
+        <button class="primary-btn" onclick="navigateTo('styles')">Começar</button>
+    </div>
+</section>
+
+<section id="styles" class="view">
+    <h2>Escolha estilo</h2>
+    <div id="styles-grid" class="netflix-grid"></div>
+</section>
+
+<section id="upload" class="view">
+    <input type="file" id="file">
+    <br><br>
+    <img id="preview" width="200">
+    <br>
+    <button onclick="process()">Transformar</button>
+</section>
+
+<section id="result" class="view">
+    <canvas id="canvas"></canvas>
+    <br>
+    <button onclick="download()">Baixar</button>
+</section>
+
+<section id="library" class="view">
+    <h2>Biblioteca</h2>
+    <div id="library-grid" class="netflix-grid"></div>
+</section>
+
+</main>
+
+<script>
+
+// estilos
+const styles = [
+    {name:"Sonic", c:"#00f"},
+    {name:"Mario", c:"#f00"},
+    {name:"Naruto", c:"#ff6600"},
+    {name:"Anime", c:"#ff00aa"}
+];
+
+let currentStyle = null;
+let imgData = null;
+
+// navegação
+function navigateTo(id){
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+// render estilos
+const grid = document.getElementById("styles-grid");
+
+styles.forEach(s=>{
+    const div = document.createElement("div");
+    div.className="style-card";
+    div.style.background=s.c;
+    div.innerText=s.name;
+
+    div.onclick=()=>{
+        currentStyle=s;
+        navigateTo("upload");
+    };
+
+    grid.appendChild(div);
+});
+
+// upload
+document.getElementById("file").addEventListener("change", e=>{
+    const reader = new FileReader();
+
+    reader.onload = function(ev){
+        imgData = ev.target.result;
+        document.getElementById("preview").src = imgData;
+    };
+
+    reader.readAsDataURL(e.target.files[0]);
+});
+
+// processar (fake IA)
+function process(){
+    navigateTo("result");
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const img = new Image();
+    img.onload = ()=>{
+        canvas.width = img.width;
+        canvas.height = img.height;
+
+        ctx.drawImage(img,0,0);
+
+        ctx.fillStyle = currentStyle.c;
+        ctx.globalAlpha = 0.3;
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.globalAlpha = 1;
+    };
+
+    img.src = imgData;
+}
+
+// download
+function download(){
+    const link = document.createElement("a");
+    link.href = document.getElementById("canvas").toDataURL();
+    link.download = "foto.png";
+    link.click();
+}
+
+</script>
+
+</body>
+</html>
